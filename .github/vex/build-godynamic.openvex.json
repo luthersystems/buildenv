@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://luthersystems.com/vex/buildenv/build-godynamic",
   "author": "Luther Systems (buildenv CI)",
-  "timestamp": "2026-11-21T00:00:00Z",
-  "version": 9,
+  "timestamp": "2026-12-02T00:00:00Z",
+  "version": 10,
   "statements": [
     {
       "vulnerability": {
@@ -175,6 +175,31 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "The finding is the CA bundle that pip 26.2.1 vendors (pip/_vendor/certifi/cacert.pem) in Alpine's system py3-pip 26.2.1-r1, which build-godynamic pulls from edge to fix CVE-2026-133949. The defect is data, not code: the bundle lists the eMudhra roots. The build-harden kit (images/harden, ca-distrust module), run last in the image's final stage, removes every certificate in policy/ca-distrust.list from every PEM file in the image, pip's vendored certifi bundle included, and images/harden/check/image.sh fails the CI build if a listed certificate is still in any trust store. So the vulnerable content is not in the image. The azure-cli venv's own pip is already 26.2.2 (certifi 2026.10.19). NO UPSTREAM FIX THE IMAGE CAN TAKE: pip 26.2.2 vendors certifi 2026.10.19, but Alpine packages only py3-pip 26.2.1-r1 (edge) and 26.1.2-r1 (3.24, which has CVE-2026-133949). DROP TRIGGER: an Alpine py3-pip package at pip 26.2.2 or later; then pull it and delete this statement."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044",
+        "description": "Defect in BusyBox (applets in busybox and ssl_client). Fixed in Alpine 3.24 by busybox 1.37.0-r32 (aports secfixes) and in alpine edge by 1.38.0-r9."
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/luthersystems/build-godynamic",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r32?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r32?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r32?os_name=alpine&os_version=3.24"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "SOURCE: the finding is Alpine 3.24 busybox / busybox-binsh / ssl_client 1.37.0-r32 (source package busybox, aports main/busybox on 3.24-stable), from the Alpine 3.24 base; the Dockerfile runs apk upgrade. ABSENCE (fix backported): Alpine backported the CVE-2026-140044 fix into 1.37.0-r32. The 3.24-stable APKBUILD secfixes list \"1.37.0-r32: CVE-2026-140044\", and secdb.alpinelinux.org/v3.24/main.json says the same. The vulnerable code is therefore not in the shipped binary. Scout reports the fixed version as 1.38.0-r9 (the alpine edge build) even for osv=3.24, so its range <1.38.0-r9 flags the patched 3.24 package. That is a Scout data lag, not an unpatched package. This statement stops holding if the image ships busybox older than 1.37.0-r32. DROP TRIGGER: Scout lists 1.37.0-r32 as the 3.24 fix (or stops reporting CVE-2026-140044 for busybox 1.37.0-r32); then delete this statement and its .github/vex-ttl.json entry. No GHSA exists for this OS-package CVE. TTL: .github/vex-ttl.json. Tracked in #219."
     }
   ]
 }
