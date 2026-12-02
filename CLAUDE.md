@@ -80,7 +80,9 @@ and `build-go` stay grade-A
 via OpenVEX `not_affected` waivers ([`.github/vex/`](.github/vex/)) for
 upstream-frozen findings (build-godynamic: moby CVE-2026-34040, pip's
 vendored setuptools, msgpack and urllib3, and Alpine py3-pip's vendored certifi; build-java: Maven's guava;
-build-api and build-go: Debian openssh-client's sshd-only KEV CVE-2026-123158), each
+build-api and build-go: Debian openssh-client's sshd-only KEV CVE-2026-123158;
+the four Alpine images, build-godynamic included: busybox CVE-2026-140044,
+whose fix Alpine backported to 3.24 but Scout does not yet recognize), each
 listed in the backlog with its drop trigger. The PR gate
 ([`scripts/scout-cve-gate.sh`](scripts/scout-cve-gate.sh)) lists fixable C/H
 findings and drops VEX-waived ones, fail-closed (Scout's own `cves --exit-code`
