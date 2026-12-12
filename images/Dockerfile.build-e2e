@@ -23,7 +23,7 @@
 ARG SUBSTRATE_VERSION=v2.225.2
 ARG MARTIN_VERSION=v0.2.0
 ARG PDFSERV_VERSION=v0.2.0
-ARG GOLANG_VERSION=1.27.4
+ARG GOLANG_VERSION=1.27.5
 
 # Pin the source images as named stages. ARG expansion in `FROM image:${ARG}`
 # is reliable; ARG expansion in `COPY --from=image:${ARG}` stage-name position
