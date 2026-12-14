@@ -65,9 +65,10 @@ ARG GO_PIN_X_CRYPTO
 ARG GO_PIN_X_MOD
 ARG GO_PIN_X_NET
 ARG GO_PIN_X_SYS
+ARG GO_PIN_GO_OPENAPI_SWAG_YAMLUTILS
 RUN mkdir /tmp/swagger && cd /tmp/swagger && \
     go mod init _swagger && \
-    go get "github.com/go-swagger/go-swagger/cmd/swagger@v${GO_SWAGGER_VERSION}" golang.org/x/crypto@v${GO_PIN_X_CRYPTO} golang.org/x/mod@v${GO_PIN_X_MOD} golang.org/x/net@v${GO_PIN_X_NET} golang.org/x/sys@v${GO_PIN_X_SYS} && \
+    go get "github.com/go-swagger/go-swagger/cmd/swagger@v${GO_SWAGGER_VERSION}" golang.org/x/crypto@v${GO_PIN_X_CRYPTO} golang.org/x/mod@v${GO_PIN_X_MOD} golang.org/x/net@v${GO_PIN_X_NET} golang.org/x/sys@v${GO_PIN_X_SYS} github.com/go-openapi/swag/yamlutils@v${GO_PIN_GO_OPENAPI_SWAG_YAMLUTILS} && \
     go build -o /go/bin/swagger "github.com/go-swagger/go-swagger/cmd/swagger" && \
     cd / && rm -rf /tmp/swagger
 ARG GIT_LFS_VERSION
