@@ -83,6 +83,9 @@ GO_PIN_GRPC=1.83.2
 # github.com/go-jose/go-jose/v4 (docker CLI): CVE-2026-116587 (4.1.6, #180).
 # Drop once docker/cli requires it.
 GO_PIN_GO_JOSE=4.1.6
+# github.com/go-openapi/swag/yamlutils (go-swagger): CVE-2026-85280 (0.27.1,
+# #226). Drop once go-swagger requires it.
+GO_PIN_GO_OPENAPI_SWAG_YAMLUTILS=0.27.1
 # github.com/quic-go/quic-go (buf): CVE-2026-40898.
 GO_PIN_QUIC_GO=0.59.1
 # github.com/klauspost/compress (buf, docker CLI, compose, git-lfs): CVE-2026-63209
