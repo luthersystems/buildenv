@@ -63,19 +63,19 @@ SCOUT_CLI_SHA256_LINUX_ARM64=34282a50d6787eec46e44a377a1ed9e70342adf078135cca861
 # downgrade, so the go get fails loudly if a floor is missed).
 #
 # golang.org/x/crypto: CVE-2026-56854 / CVE-2026-78662 / CVE-2026-56855 (fixed
-# in 0.56.0); 0.58.0 is the floor x/net 0.62.0 requires.
-GO_PIN_X_CRYPTO=0.58.0
-# golang.org/x/mod: CVE-2026-56864 / CVE-2026-56865 (via x/tools).
-GO_PIN_X_MOD=0.41.0
+# in 0.56.0); 0.60.0 is the floor x/net 0.64.0 requires.
+GO_PIN_X_CRYPTO=0.60.0
+# golang.org/x/mod: CVE-2026-56864 / CVE-2026-56865 (via x/tools); 0.42.0 is the floor x/text 0.44.0 (x/tools 0.52.0) requires.
+GO_PIN_X_MOD=0.42.0
 # golang.org/x/net: CVE-2026-46600 (0.56.0); CVE-2026-78663 (CRITICAL),
 # CVE-2026-78659, CVE-2026-78660, CVE-2026-78669 (0.60.0, #144);
-# CVE-2026-78661 (0.62.0, #187).
-GO_PIN_X_NET=0.62.0
-# golang.org/x/sys: CVE-2026-39824; 0.49.0 is the floor x/net 0.62.0 requires.
-GO_PIN_X_SYS=0.49.0
-# golang.org/x/text: CVE-2026-56851 (0.41.0); 0.43.0 is the floor x/net 0.62.0
+# CVE-2026-78661 (0.62.0, #187); CVE-2026-97044, CVE-2026-97047 (0.64.0, #226).
+GO_PIN_X_NET=0.64.0
+# golang.org/x/sys: CVE-2026-39824; 0.50.0 is the floor x/net 0.64.0 requires.
+GO_PIN_X_SYS=0.50.0
+# golang.org/x/text: CVE-2026-56851 (0.41.0); 0.44.0 is the floor x/net 0.64.0
 # requires.
-GO_PIN_X_TEXT=0.43.0
+GO_PIN_X_TEXT=0.44.0
 # google.golang.org/grpc (docker CLI, compose): GHSA-hrxh-6v49-42gf,
 # CVE-2026-84304, CVE-2026-84445 (fixed in 1.83.2). Drop once docker/cli and
 # compose require it.
