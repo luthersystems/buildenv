@@ -81,7 +81,7 @@ via OpenVEX `not_affected` waivers ([`.github/vex/`](.github/vex/)) for
 upstream-frozen findings (build-godynamic: moby CVE-2026-34040, pip's
 vendored setuptools, msgpack and urllib3, Alpine py3-pip's vendored certifi, and Alpine sqlite CVE-2026-119586 (fix backported to 3.24, Scout lags); build-java: Maven's guava;
 build-api and build-go: Debian openssh-client's sshd-only KEV CVE-2026-123158;
-the four Alpine images, build-godynamic included: busybox CVE-2026-140044,
+the four Alpine images, build-godynamic included: busybox CVE-2026-140044 and CVE-2026-124747,
 whose fix Alpine backported to 3.24 but Scout does not yet recognize;
 nginx-frontend: Alpine libxslt CVE-2025-7424, whose xslt module nginx never
 loads), each
