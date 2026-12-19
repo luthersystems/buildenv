@@ -177,15 +177,24 @@ jobs:
             deferred fails the job.
 
             End early when nothing new can be done. First read the latest drift
-            comment on the issue and the open PRs (any author) that name it. If
-            every finding in that comment is already covered by an open PR, and
-            main has no merged fix that the published images lack (so a rebuild
-            would change nothing), do not rebuild or rescan. This includes a
-            PR whose CI is red only because an upstream package is not yet
-            published (for example an Alpine edge package not yet built for
-            arm64). Post one short comment on the issue that names the covering
-            PRs and what each waits on, then end. Do not try to work around an
-            upstream block in the image.
+            comment on the issue and the open PRs that name it. Count a PR as
+            covering a finding only if its author is claude[bot] or a member of
+            the luthersystems org (check with `gh api orgs/luthersystems/members/<login>`),
+            and its diff changes the affected image's Dockerfile, a pin in
+            common.config.mk, or a .github/vex/ waiver for that CVE. Then do
+            these cheap checks, without a rebuild or a full rescan:
+              a. main has no merged fix that the latest release lacks
+                 (compare the release tag with main);
+              b. no image's base has a newer digest than the published image
+                 was built from (the drift comment notes "base image has a
+                 newer digest");
+              c. for a PR blocked upstream (for example an Alpine edge package
+                 not yet built for arm64), the package is still missing: check
+                 the package index for each architecture.
+            If every finding is covered and a, b and c all hold, post one short
+            comment on the issue that names the covering PRs and what each
+            waits on, then end. If any check fails, go on with the steps
+            below. Do not work around an upstream block in the image.
 
             Steps 1 and 2 are NOT mutually exclusive — ship the rebuild now AND open the
             PR for the deeper fix. Never weaken posture to go green; when unsure,
