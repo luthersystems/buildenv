@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://luthersystems.com/vex/buildenv/build-godynamic",
   "author": "Luther Systems (buildenv CI)",
-  "timestamp": "2026-12-16T00:00:00Z",
-  "version": 12,
+  "timestamp": "2026-12-18T00:00:00Z",
+  "version": 13,
   "statements": [
     {
       "vulnerability": {
@@ -241,6 +241,31 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "SOURCE: the finding is Alpine 3.24 sqlite 3.54.1-r1 (source package sqlite, aports main/sqlite on 3.24-stable; the image gets sqlite-libs as a dependency of the Alpine python3 stack). ABSENCE (fix backported): Alpine backported the CVE-2026-119586 fix into 3.54.1-r1. secdb.alpinelinux.org/v3.24/main.json lists \"3.54.1-r1: CVE-2026-119586\" for sqlite, and 3.54.1-r1 is the current 3.24-stable build. The vulnerable code is therefore not in the shipped library. Scout reports the fixed version as 3.55.0-r0 (the alpine edge build) even for osv=3.24, so its range <3.55.0-r0 flags the patched 3.24 package. That is a Scout data lag, the same as busybox CVE-2026-140044, not an unpatched package. This statement stops holding if the image ships sqlite older than 3.54.1-r1. DROP TRIGGER: Scout lists 3.54.1-r1 as the 3.24 fix (or stops reporting CVE-2026-119586 for sqlite 3.54.1-r1), or Alpine 3.24 ships sqlite >= 3.55.0; then delete this statement and its .github/vex-ttl.json entry. TTL: .github/vex-ttl.json. Tracked in #226."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747",
+        "description": "Defect in BusyBox (applets in busybox and ssl_client). Fixed in Alpine 3.24 by busybox 1.37.0-r35 (secdb) and in alpine edge by 1.38.0-r12."
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/luthersystems/build-godynamic",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r35?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r35?os_name=alpine&os_version=3.24"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "SOURCE: the finding is Alpine 3.24 busybox / busybox-binsh / ssl_client 1.37.0-r35 (source package busybox, aports main/busybox on 3.24-stable), from the Alpine 3.24 base; the Dockerfile runs apk upgrade. ABSENCE (fix backported): Alpine backported the CVE-2026-124747 fix into 1.37.0-r35; secdb.alpinelinux.org/v3.24/main.json lists \"1.37.0-r35: CVE-2025-60876, CVE-2026-124747, CVE-2026-38755\". The vulnerable code is therefore not in the shipped binary. Scout reports the fixed version as 1.38.0-r12 (the alpine edge build) even for osv=3.24, so its range <1.38.0-r12 flags the patched 3.24 package. That is a Scout data lag, not an unpatched package. This statement stops holding if the image ships busybox older than 1.37.0-r35. DROP TRIGGER: Scout lists 1.37.0-r35 as the 3.24 fix (or stops reporting CVE-2026-124747 for busybox 1.37.0-r35); then delete this statement and its .github/vex-ttl.json entry. No GHSA exists for this OS-package CVE. TTL: .github/vex-ttl.json. Tracked in #226."
     }
   ]
 }
