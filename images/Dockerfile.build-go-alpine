@@ -92,12 +92,25 @@ RUN apk update && apk upgrade --no-cache && apk add --no-cache \
 # alpine edge; 3.24 stable still ships 10.3_p1-r2. Pull openssh and every
 # installed subpackage from edge (Scout reports them under the source package
 # openssh, as with musl). Same rule: drop them once backported.
+# shadow: the patched shadow (>= 4.20.5-r0, fixes CVE-2026-150246) is only in
+# alpine edge/community; 3.24 stable still ships 4.20.4-r0. shadow lives in
+# community, so it gets its own @edgecommunity tag, scoped to shadow alone; its
+# dependencies stay on stable. Same rule: drop it once backported.
+# Alpine had not yet built edge shadow 4.20.5-r0 for aarch64 (2026-12-19,
+# edge still 4.20.4-r1 there). So only on aarch64 a missing edge package
+# falls back to the 3.24 shadow with a warning; any other arch, or any other
+# error, still fails the build. The next rebuild after Alpine publishes the
+# aarch64 package picks it up. Drop the fallback then (#226).
 RUN echo "@edge https://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/repositories && \
+  echo "@edgecommunity https://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories && \
   apk add --no-cache 'jq>=1.8.2-r0' 'rsync>=3.5.2-r0' 'zlib>=1.4-r0' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' \
     'musl@edge>=1.2.6-r6' 'musl-dev@edge>=1.2.6-r6' 'musl-utils@edge>=1.2.6-r6' \
     'openssh@edge>=10.6_p2-r0' 'openssh-client-common@edge>=10.6_p2-r0' 'openssh-client-default@edge>=10.6_p2-r0' \
     'openssh-keygen@edge>=10.6_p2-r0' 'openssh-server@edge>=10.6_p2-r0' 'openssh-server-common@edge>=10.6_p2-r0' \
-    'openssh-sftp-server@edge>=10.6_p2-r0'
+    'openssh-sftp-server@edge>=10.6_p2-r0' && \
+  { apk add --no-cache 'shadow@edgecommunity>=4.20.5-r0' || \
+    { [ "$(apk --print-arch)" = aarch64 ] && \
+      echo "WARNING: edge shadow>=4.20.5-r0 not built for aarch64 yet; keeping 3.24 shadow (CVE-2026-150246, #226)"; }; }
 
 COPY --from=go-alpine-downloader /go/bin/go-bindata /go/bin/go-bindata
 COPY --from=go-alpine-downloader /go/bin/gotestsum /go/bin/gotestsum

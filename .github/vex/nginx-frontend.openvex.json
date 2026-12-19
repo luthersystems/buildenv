@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://luthersystems.com/vex/buildenv/nginx-frontend",
   "author": "Luther Systems (buildenv CI)",
-  "timestamp": "2026-12-16T00:00:00Z",
-  "version": 1,
+  "timestamp": "2026-12-18T00:00:00Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -51,6 +51,31 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "SOURCE: the finding is Alpine 3.24 libxslt 1.1.43-r4 (source package libxslt, aports main/libxslt on 3.24-stable). It is pulled in only as a dependency of nginx.org's nginx-module-xslt (the image's apk step installs it with the other nginx modules). Alpine 3.24 has not backported the fix: secdb.alpinelinux.org/v3.24/main.json lists no CVE-2025-7424 for libxslt, and the fix 1.1.45-r0 is only in alpine edge (which needs libxml2.so.16, not the so.2 that 3.24 ships, so a single-package edge pull is not safe). NOT IN EXECUTE PATH: the bug is reached only when libxslt parses a crafted stylesheet or source document. In this image nothing does: nginx.conf and default.conf.template contain no load_module line and no xslt_* directive, so ngx_http_xslt_filter_module.so is never loaded by nginx; nothing in the image runs xsltproc (a CLI that is only present, never started by the entrypoint or nginx); and the image has no process that feeds attacker-controlled XML or XSLT to libxslt. This statement stops holding if a child image or config loads the xslt module (or runs xsltproc) on untrusted input. DROP TRIGGER: Alpine 3.24 ships libxslt >= 1.1.45-r0 (the nginx-frontend apk step then picks it up on rebuild); then delete this statement and its .github/vex-ttl.json entry. TTL: .github/vex-ttl.json. Tracked in #226."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747",
+        "description": "Defect in BusyBox (applets in busybox and ssl_client). Fixed in Alpine 3.24 by busybox 1.37.0-r35 (secdb) and in alpine edge by 1.38.0-r12."
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/luthersystems/nginx-frontend",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r35?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35?os_name=alpine&os_version=3.24"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r35?os_name=alpine&os_version=3.24"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "SOURCE: the finding is Alpine 3.24 busybox / busybox-binsh / ssl_client 1.37.0-r35 (source package busybox, aports main/busybox on 3.24-stable), from the Alpine 3.24 base; the Dockerfile runs apk upgrade. ABSENCE (fix backported): Alpine backported the CVE-2026-124747 fix into 1.37.0-r35; secdb.alpinelinux.org/v3.24/main.json lists \"1.37.0-r35: CVE-2025-60876, CVE-2026-124747, CVE-2026-38755\". The vulnerable code is therefore not in the shipped binary. Scout reports the fixed version as 1.38.0-r12 (the alpine edge build) even for osv=3.24, so its range <1.38.0-r12 flags the patched 3.24 package. That is a Scout data lag, not an unpatched package. This statement stops holding if the image ships busybox older than 1.37.0-r35. DROP TRIGGER: Scout lists 1.37.0-r35 as the 3.24 fix (or stops reporting CVE-2026-124747 for busybox 1.37.0-r35); then delete this statement and its .github/vex-ttl.json entry. No GHSA exists for this OS-package CVE. TTL: .github/vex-ttl.json. Tracked in #226."
     }
   ]
 }
