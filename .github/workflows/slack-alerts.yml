@@ -12,9 +12,8 @@ name: Slack alerts (SLA review path)
 # the Claude GitHub App token, which does trigger workflows, so a small
 # event-driven notifier is reliable here.
 #
-# All transport logic lives in scripts/slack-alert.sh (no-op until the
-# SLACK_ALERT_WEBHOOK_URL secret is set; never fails). This workflow only
-# selects event data into a message.
+# All transport logic lives in scripts/slack-alert.sh (never fails). This
+# workflow only selects event data into a message.
 on:
   pull_request:
     types: [opened, ready_for_review]
@@ -25,6 +24,7 @@ on:
 
 permissions:
   contents: read # checkout only (for scripts/slack-alert.sh)
+  id-token: write # scripts/slack-alert.sh signs in to AWS with it
 
 jobs:
   notify:
@@ -37,7 +37,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Compose + send the alert
         env:
-          SLACK_ALERT_WEBHOOK_URL: ${{ secrets.SLACK_ALERT_WEBHOOK_URL }}
           # Event data flows via env (not inline interpolation into the shell
           # body) so titles containing quotes/backticks can't inject; JSON
           # escaping happens in slack-alert.sh via jq.

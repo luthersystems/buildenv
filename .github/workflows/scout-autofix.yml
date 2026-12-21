@@ -26,12 +26,8 @@ name: Scout autofix
 # github_token) so the agent's PR and its `gh release create` both trigger our
 # required checks / publish.yml — the default GITHUB_TOKEN would not.
 #
-# Model auth: chosen by the repo variable CLAUDE_MODEL_PROVIDER, validated by
-# scripts/claude-model-auth.sh (#82). Unset = the ~1-year Claude subscription
-# token (op://Reliable-Dev/CLAUDE_CODE_OAUTH_TOKEN -> repo secret
-# CLAUDE_CODE_OAUTH_TOKEN). "bedrock" = Amazon Bedrock via GitHub OIDC
-# (vars AWS_ROLE_TO_ASSUME, AWS_REGION, BEDROCK_MODEL) — the durable end state:
-# no token to rotate and no weekly usage cap.
+# Model auth: Amazon Bedrock via GitHub OIDC (#82): no token to rotate and no
+# weekly usage cap.
 on:
   workflow_run:
     workflows: ["Scout drift watch"]
@@ -81,27 +77,16 @@ jobs:
         uses: ./.github/actions/configure-dockerhub
       - name: Install Docker Scout CLI # pre-install so the agent doesn't spend a turn fetching it (observed in the validation trace)
         run: bash scripts/install-scout-cli.sh # pinned + sha256-verified; version in common.config.mk (#120)
-      # Model auth (#82): repo variable CLAUDE_MODEL_PROVIDER picks the subscription
-      # token (unset, the default) or Amazon Bedrock via OIDC ("bedrock"). The
-      # script fails here, naming each missing setting, before the agent starts.
-      - name: Check Claude model auth
-        id: auth
-        env:
-          CLAUDE_MODEL_PROVIDER: ${{ vars.CLAUDE_MODEL_PROVIDER }}
-          AWS_ROLE_TO_ASSUME: ${{ vars.AWS_ROLE_TO_ASSUME }}
-          AWS_REGION: ${{ vars.AWS_REGION }}
-          BEDROCK_MODEL: ${{ vars.BEDROCK_MODEL }}
-          BEDROCK_FALLBACK_MODEL: ${{ vars.BEDROCK_FALLBACK_MODEL }}
-          HAS_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
-          DIRECT_MODEL: claude-opus-4-8
-          DIRECT_FALLBACK_MODEL: claude-sonnet-5-5
-        run: bash scripts/claude-model-auth.sh
+      # Claude runs on Amazon Bedrock through GitHub OIDC (#82): no token to
+      # rotate and no weekly cap. The role, region and models are written here,
+      # not in repo variables, so a change to them is reviewed and in git; none
+      # of them is secret (common-infrastructure
+      # storage/github_actions_claude_bedrock.tf decides who may use the role).
       - name: Configure AWS credentials for Bedrock (OIDC)
-        if: ${{ vars.CLAUDE_MODEL_PROVIDER == 'bedrock' }}
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
-          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: arn:aws:iam::637423319757:role/github-actions-claude-bedrock
+          aws-region: us-west-2
           # The agent step can run up to 120 minutes. The default session
           # (1 h) expired mid-run on 2026-12-19 (run 50454587302: Bedrock 403
           # "security token ... expired" after 70 min). 7500 s covers the
@@ -123,8 +108,7 @@ jobs:
           # makes the action skip the official-app exchange, and a default
           # GITHUB_TOKEN does not trigger publish.yml / required checks, which the
           # agent's release + PR depend on.
-          claude_code_oauth_token: ${{ vars.CLAUDE_MODEL_PROVIDER != 'bedrock' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
-          use_bedrock: ${{ vars.CLAUDE_MODEL_PROVIDER == 'bedrock' && 'true' || 'false' }}
+          use_bedrock: 'true'
           prompt: |
             /scout-fix
             The daily "Scout drift watch" failed. Read the open `scout-drift` issue —
@@ -216,8 +200,8 @@ jobs:
             # clock ran and nothing shipped. Runs cost ~$5 and 24min each to
             # produce nothing.
             --max-turns 150
-            --model ${{ steps.auth.outputs.model }}
-            ${{ steps.auth.outputs.fallback_args }}
+            --model us.anthropic.claude-opus-5-5
+            --fallback-model us.anthropic.claude-sonnet-5-5
       # A run that defers work (a wakeup, cron or monitor) ends with is_error
       # false, so the job was green and the failure comment and Slack alert
       # below never fired (run 40644785612, #180: nothing shipped for the open
@@ -272,7 +256,6 @@ jobs:
       - name: Alert Slack if autofix itself errored
         if: failure()
         env:
-          SLACK_ALERT_WEBHOOK_URL: ${{ secrets.SLACK_ALERT_WEBHOOK_URL }}
           SLACK_TEXT: ${{ steps.flag.outputs.slack_text }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |

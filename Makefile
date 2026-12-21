@@ -3,12 +3,11 @@
 
 .PHONY: slack-test next-patch-version scout-setup scout-check docker-cli-check test-scripts scout-cli-install test-scout-grade vex-ttl-check test-ci-changes
 
-# Send a test alert through scripts/slack-alert.sh to verify the Slack #alerts
-# webhook wiring end-to-end. No-op (prints a skip) if SLACK_ALERT_WEBHOOK_URL
-# is unset — set it from 1Password when testing locally; in CI it comes from
-# the repo secret of the same name.
+# Send a test alert through scripts/slack-alert.sh, to check the path to Slack
+# #alerts end to end. Uses your AWS credentials for the common account; CI signs
+# in as its own role instead.
 slack-test:
-	bash scripts/slack-alert.sh "🔔 Test alert from buildenv (make slack-test, $$(whoami)) — SLACK_ALERT_WEBHOOK_URL wiring OK."
+	SLACK_ALERT_LOCAL=1 bash scripts/slack-alert.sh "🔔 Test alert from buildenv (make slack-test, $$(whoami))"
 
 # Print the next patch release version (see scripts/next-patch-version.sh).
 next-patch-version:
@@ -77,6 +76,7 @@ test-harden:
 # needs Node >= 18). Also run in CI by build.yml's `script-tests` job.
 test-scripts:
 	node --test scripts/*.test.cjs
+	bash scripts/test-slack-alert.sh
 
 # Unit-test the CI grade (scripts/scout-grade.sh) and the VEX-aware CVE gate
 # with a fake docker; no network. Also run in CI by build.yml's `script-tests` job.
