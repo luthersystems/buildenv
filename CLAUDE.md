@@ -139,8 +139,9 @@ step that outlives a token, the scout-autofix agent (120 min), re-logs in with
 detected, clock started, at-risk, breached + daily countdown, recovery,
 watch-errored) and every automation-authored review request (fix PR /
 needs-human issue / interim release) posts to the Slack #alerts channel.
-Transport is `scripts/slack-alert.sh` (`SLACK_ALERT_WEBHOOK_URL` secret;
-everything **no-ops if unset**; delivery is best-effort and never fails a
+Transport is `scripts/slack-alert.sh`: it signs in to AWS with the job's OIDC
+token and publishes to an SNS topic that AWS Chatbot posts (no stored secret;
+the job needs `id-token: write`; delivery is best-effort and never fails a
 watch — the GitHub issue + labels stay the durable SLA record). Drift/SLA
 alerts are emitted inline by `scout-drift.yml` (its issue is created with the
 default `GITHUB_TOKEN`, whose events can't trigger workflows); Claude-App-

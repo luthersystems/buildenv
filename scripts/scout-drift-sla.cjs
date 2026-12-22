@@ -11,7 +11,6 @@
 //
 // Inputs (env):
 //   WORST_SEVERITY            'critical' | 'high' | 'none'  (from the scan step)
-//   SLACK_ALERT_WEBHOOK_URL   optional — consumed by scripts/slack-alert.sh
 // Inputs (files, repo root): summary.md (scan report), .github/scout-sla.json
 //
 // What it does (unchanged semantics from the in-YAML version, #86):
@@ -25,15 +24,15 @@
 // the default GITHUB_TOKEN, whose events do NOT trigger other workflows
 // (GitHub's anti-recursion guard) — an event-driven alerter would silently
 // miss the main event. Delivery is best-effort via scripts/slack-alert.sh
-// (no-op without the secret, never throws): the issue + labels stay the
-// durable SLA record; Slack is egress only.
+// (never throws): the issue + labels stay the durable SLA record; Slack is
+// egress only.
 'use strict';
 
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 
-// Single Slack transport: scripts/slack-alert.sh (handles the unset-secret
-// no-op, JSON escaping, timeouts, and never exits non-zero).
+// Single Slack transport: scripts/slack-alert.sh (handles the AWS sign-in,
+// JSON escaping, timeouts, and never exits non-zero).
 const slack = (core, text) => {
   try {
     execFileSync('bash', ['scripts/slack-alert.sh', text], { stdio: 'inherit' });

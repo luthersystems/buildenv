@@ -21,7 +21,7 @@ on:
 permissions:
   contents: read
   issues: write
-  id-token: write # Docker Hub OIDC login (no stored credential; see CLAUDE.md, "Docker Hub login")
+  id-token: write # Docker Hub OIDC login (no stored credential; see CLAUDE.md, "Docker Hub login") and scripts/slack-alert.sh
 
 jobs:
   drift:
@@ -99,15 +99,14 @@ jobs:
       # alerts for the drift/SLA lifecycle are posted INLINE from this watch —
       # not from an issues:-triggered workflow — because this issue is created
       # with the default GITHUB_TOKEN, whose events do NOT trigger other
-      # workflows (GitHub's anti-recursion guard). Best-effort egress: no-op
-      # until SLACK_ALERT_WEBHOOK_URL is set; a Slack outage never fails the
-      # watch (the issue + labels remain the durable SLA record).
+      # workflows (GitHub's anti-recursion guard). Best-effort egress:
+      # a Slack or AWS outage never fails the watch (the issue + labels remain
+      # the durable SLA record).
       - name: Open/refresh the drift issue + enforce the remediation SLA
         if: steps.scan.outputs.drift == '1'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           WORST_SEVERITY: ${{ steps.scan.outputs.worst_severity }}
-          SLACK_ALERT_WEBHOOK_URL: ${{ secrets.SLACK_ALERT_WEBHOOK_URL }}
         with:
           script: |
             const run = require('./scripts/scout-drift-sla.cjs');
@@ -118,8 +117,6 @@ jobs:
         # Logic in scripts/scout-drift-recovery.cjs.
         if: steps.scan.outputs.drift == '0'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
-        env:
-          SLACK_ALERT_WEBHOOK_URL: ${{ secrets.SLACK_ALERT_WEBHOOK_URL }}
         with:
           script: |
             const run = require('./scripts/scout-drift-recovery.cjs');
@@ -135,8 +132,6 @@ jobs:
       # alerted with full context from the SLA step.
       - name: Alert Slack if the watch itself errored
         if: failure() && steps.scan.outputs.drift != '1'
-        env:
-          SLACK_ALERT_WEBHOOK_URL: ${{ secrets.SLACK_ALERT_WEBHOOK_URL }}
         run: |
           bash scripts/slack-alert.sh "⚠️ *Scout drift watch errored* — the watch itself broke (no drift verdict; silence is not green). <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View run>"
 

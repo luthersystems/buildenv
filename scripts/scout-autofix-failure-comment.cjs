@@ -177,8 +177,8 @@ function classifyFailure(trace) {
         summary: `the model API returned HTTP ${result.api_error_status}: "${msg}"`,
         humanAction:
           'If it is auth (401/403), check the Bedrock setup: the `github-actions-claude-bedrock` role ' +
-          '(common-infrastructure storage/github_actions_claude_bedrock.tf) must trust this repo, and the repo ' +
-          'variables AWS_ROLE_TO_ASSUME, AWS_REGION and BEDROCK_MODEL must be set. Otherwise re-run ' +
+          '(common-infrastructure storage/github_actions_claude_bedrock.tf) must trust this repo, and the ' +
+          'account must have access to the model that scout-autofix.yml names. Otherwise re-run ' +
           'the workflow. Remediate by hand (`/scout-fix`) if the SLA is close.',
       };
     }
