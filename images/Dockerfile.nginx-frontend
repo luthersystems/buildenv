@@ -6,8 +6,7 @@ ARG ALPINE_VERSION=3.24
 FROM nginxinc/nginx-unprivileged:${NGINX_VERSION}-alpine${ALPINE_VERSION}
 
 USER root
-# Stable floors: curl and libcurl (>= 8.23.0-r0, CVE-2026-92392), zlib
-# (>= 1.4-r0, CVE-2026-4738) and libcrypto3 and libssl3 (>= 3.5.9-r1,
+# Stable floors: zlib (>= 1.4-r0, CVE-2026-4738) and libcrypto3 and libssl3 (>= 3.5.9-r1,
 # CVE-2026-95691, CVE-2026-95692, CVE-2026-88823, CVE-2026-107496) came from
 # edge until 3.24 stable shipped the fix (#207). They now come from stable. The
 # floors stay because a base or a mirror that is behind would otherwise give the
@@ -24,6 +23,12 @@ USER root
 # is only in alpine edge; 3.24 stable still ships 2.13.9-r3. Pull libxml2
 # (only) from edge, with the same version floor as musl, until the fix is
 # backported to 3.24 stable, then drop it.
+# curl: the patched curl and libcurl (>= 8.24.0-r0, fix CVE-2026-111484,
+# CVE-2026-111878, CVE-2026-111950, CVE-2026-111951, CVE-2026-111952,
+# CVE-2026-111954, CVE-2026-124334, CVE-2026-125700, CVE-2026-125701) are only
+# in alpine edge; 3.24 stable still ships 8.23.0-r0. Pull curl and libcurl
+# from edge (edge libcurl needs only sonames that 3.24 stable provides). Same
+# rule: drop them once backported (#226).
 # nginx: the base ships nginx.org's nginx 1.30.6-r1, which has CVE-2026-123634,
 # CVE-2026-123633, CVE-2026-123007, CVE-2026-121810, CVE-2026-113425 and
 # CVE-2026-118899 (fixed in 1.30.7). Its modules pin nginx~1.30.6, so
@@ -53,7 +58,7 @@ RUN nginx_floor=1.30.7 && \
   apk update && apk upgrade --no-cache && \
   echo "@edge https://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/repositories && \
   echo "@nginxorg https://nginx.org/packages/alpine/v${ALPINE_VERSION}/main" >> /etc/apk/repositories && \
-  apk add --no-cache 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'zlib>=1.4-r0' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'musl@edge>=1.2.6-r6' 'musl-utils@edge>=1.2.6-r6' 'libxml2@edge>=2.13.9-r4' && \
+  apk add --no-cache 'curl@edge>=8.24.0-r0' 'libcurl@edge>=8.24.0-r0' 'zlib>=1.4-r0' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'musl@edge>=1.2.6-r6' 'musl-utils@edge>=1.2.6-r6' 'libxml2@edge>=2.13.9-r4' && \
   apk add --no-cache --upgrade "nginx@nginxorg~${NGINX_VERSION}" "nginx-module-geoip@nginxorg~${NGINX_VERSION}" "nginx-module-image-filter@nginxorg~${NGINX_VERSION}" "nginx-module-njs@nginxorg~${NGINX_VERSION}" "nginx-module-xslt@nginxorg~${NGINX_VERSION}" && \
   nginx_installed="$(nginx -v 2>&1 | sed -n 's|^nginx version: nginx/||p')" && \
   [ -n "$nginx_installed" ] && \
