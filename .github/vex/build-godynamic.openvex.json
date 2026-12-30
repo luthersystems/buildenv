@@ -3,7 +3,7 @@
   "@id": "https://luthersystems.com/vex/buildenv/build-godynamic",
   "author": "Luther Systems (buildenv CI)",
   "timestamp": "2026-12-30T00:00:00Z",
-  "version": 14,
+  "version": 15,
   "statements": [
     {
       "vulnerability": {
@@ -167,14 +167,14 @@
           "@id": "pkg:docker/luthersystems/build-godynamic",
           "subcomponents": [
             {
-              "@id": "pkg:pypi/certifi@2026.6.17"
+              "@id": "pkg:pypi/certifi@2026.2.25"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "The finding is the CA bundle that pip 26.2.1 vendors (pip/_vendor/certifi/cacert.pem) in Alpine's system py3-pip 26.2.1-r1, which build-godynamic pulls from edge to fix CVE-2026-133949. The defect is data, not code: the bundle lists the eMudhra roots. The build-harden kit (images/harden, ca-distrust module), run last in the image's final stage, removes every certificate in policy/ca-distrust.list from every PEM file in the image, pip's vendored certifi bundle included, and images/harden/check/image.sh fails the CI build if a listed certificate is still in any trust store. So the vulnerable content is not in the image. The azure-cli venv's own pip is already 26.2.2 (certifi 2026.10.19). NO UPSTREAM FIX THE IMAGE CAN TAKE: pip 26.2.2 vendors certifi 2026.10.19, but Alpine packages only py3-pip 26.2.1-r1 (edge) and 26.1.2-r1 (3.24, which has CVE-2026-133949). DROP TRIGGER: an Alpine py3-pip package at pip 26.2.2 or later; then pull it and delete this statement."
+      "impact_statement": "The finding is the CA bundle that pip 26.1.2 vendors (pip/_vendor/certifi/cacert.pem, certifi 2026.02.25 per pip/_vendor/vendor.txt) in Alpine 3.24's system py3-pip 26.1.2-r1. build-godynamic takes it from 3.24 stable since #233; it pulled py3-pip 26.2.1-r1 (certifi 2026.6.17) from edge before, until edge rebuilt py3-pip for python 3.15. The defect is data, not code: the upstream bundle lists the eMudhra roots. Two things remove it. Alpine's 26.1.2-r1 replaces cacert.pem with certifi 2026.10.23's bundle (aports 3.24-stable commit e0f4e680, certifi-cacert-2026.10.23.patch; secdb v3.24 lists 26.1.2-r1: CVE-2026-133949), which drops the eMudhra roots; only the bundle changes, so the vendored certifi still reports 2026.02.25. And the build-harden kit (images/harden, ca-distrust module), run last in the image's final stage, removes every certificate in policy/ca-distrust.list from every PEM file in the image, pip's vendored certifi bundle included; images/harden/check/image.sh fails the CI build if a listed certificate is still in any trust store. So the vulnerable content is not in the image. The azure-cli venv's own pip is already 26.2.2 (certifi 2026.10.19). NO UPSTREAM FIX THE IMAGE CAN TAKE: pip 26.2.2 vendors certifi 2026.10.19, but Alpine 3.24 packages only py3-pip 26.1.2-r1, and edge py3-pip is built for python 3.15. DROP TRIGGER: an Alpine 3.24 py3-pip package at pip 26.2.2 or later; then pull it and delete this statement."
     },
     {
       "vulnerability": {
@@ -189,14 +189,14 @@
           "@id": "pkg:docker/luthersystems/build-godynamic",
           "subcomponents": [
             {
-              "@id": "pkg:pypi/certifi@2026.6.17"
+              "@id": "pkg:pypi/certifi@2026.2.25"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "The finding is the CA bundle that pip 26.2.1 vendors (pip/_vendor/certifi/cacert.pem) in Alpine's system py3-pip 26.2.1-r1, which build-godynamic pulls from edge to fix CVE-2026-133949. The defect is data, not code: the bundle lists the eMudhra roots. The build-harden kit (images/harden, ca-distrust module), run last in the image's final stage, removes every certificate in policy/ca-distrust.list from every PEM file in the image, pip's vendored certifi bundle included, and images/harden/check/image.sh fails the CI build if a listed certificate is still in any trust store. So the vulnerable content is not in the image. The azure-cli venv's own pip is already 26.2.2 (certifi 2026.10.19). NO UPSTREAM FIX THE IMAGE CAN TAKE: pip 26.2.2 vendors certifi 2026.10.19, but Alpine packages only py3-pip 26.2.1-r1 (edge) and 26.1.2-r1 (3.24, which has CVE-2026-133949). DROP TRIGGER: an Alpine py3-pip package at pip 26.2.2 or later; then pull it and delete this statement."
+      "impact_statement": "The finding is the CA bundle that pip 26.1.2 vendors (pip/_vendor/certifi/cacert.pem, certifi 2026.02.25 per pip/_vendor/vendor.txt) in Alpine 3.24's system py3-pip 26.1.2-r1. build-godynamic takes it from 3.24 stable since #233; it pulled py3-pip 26.2.1-r1 (certifi 2026.6.17) from edge before, until edge rebuilt py3-pip for python 3.15. The defect is data, not code: the upstream bundle lists the eMudhra roots. Two things remove it. Alpine's 26.1.2-r1 replaces cacert.pem with certifi 2026.10.23's bundle (aports 3.24-stable commit e0f4e680, certifi-cacert-2026.10.23.patch; secdb v3.24 lists 26.1.2-r1: CVE-2026-133949), which drops the eMudhra roots; only the bundle changes, so the vendored certifi still reports 2026.02.25. And the build-harden kit (images/harden, ca-distrust module), run last in the image's final stage, removes every certificate in policy/ca-distrust.list from every PEM file in the image, pip's vendored certifi bundle included; images/harden/check/image.sh fails the CI build if a listed certificate is still in any trust store. So the vulnerable content is not in the image. The azure-cli venv's own pip is already 26.2.2 (certifi 2026.10.19). NO UPSTREAM FIX THE IMAGE CAN TAKE: pip 26.2.2 vendors certifi 2026.10.19, but Alpine 3.24 packages only py3-pip 26.1.2-r1, and edge py3-pip is built for python 3.15. DROP TRIGGER: an Alpine 3.24 py3-pip package at pip 26.2.2 or later; then pull it and delete this statement."
     },
     {
       "vulnerability": {
