@@ -192,6 +192,10 @@ RUN mkdir -p "$GOPATH/src" "$GOPATH/bin" && chmod -R 777 "$GOPATH" && \
 # zlib (>= 1.4-r0, CVE-2026-4738) and libcrypto3 and libssl3 (>= 3.5.9-r1,
 # CVE-2026-95691, CVE-2026-95692, CVE-2026-88823, CVE-2026-107496) came from
 # edge until 3.24 stable shipped the fix (#207). They now come from stable.
+# py3-pip (>= 26.1.2-r1, CVE-2026-133949) came from edge until Alpine backported
+# the fix to 3.24 (secdb v3.24 lists 26.1.2-r1). Edge py3-pip moved to
+# 26.2.1-r2, built for python 3.15, which the python3~3.14 guard rejected, so
+# the edge pull had to go (#233).
 # The floors stay because a base or a mirror that is behind would otherwise
 # give the old package with no error; with the floor, apk fails the build.
 # (libexpat >= 2.9.0-r0 has reached 3.24 stable too.)
@@ -211,11 +215,6 @@ RUN mkdir -p "$GOPATH/src" "$GOPATH/bin" && chmod -R 777 "$GOPATH" && \
 # perl-git) is only in alpine edge; 3.24 stable still ships 2.54.1-r0. Pull git
 # and every installed subpackage (git-init-template, git-perl, perl-git) from
 # edge, as with musl and openssh. Same rule: drop them once backported.
-# py3-pip: the patched py3-pip (>= 26.2.1-r1, fixes CVE-2026-133949) is only in
-# alpine edge; 3.24 stable still ships 26.1.2-r1. Both build on python3 3.14;
-# python3~3.14 keeps python3 on stable, so an edge py3-pip built for a newer
-# python fails the build instead of pulling python3 from edge.
-# Same rule: drop it once backported.
 # curl: the patched curl and libcurl (>= 8.24.0-r0, fix CVE-2026-111484,
 # CVE-2026-111878, CVE-2026-111950, CVE-2026-111951, CVE-2026-111952,
 # CVE-2026-111954, CVE-2026-124334, CVE-2026-125700, CVE-2026-125701) are only
@@ -229,12 +228,15 @@ RUN mkdir -p "$GOPATH/src" "$GOPATH/bin" && chmod -R 777 "$GOPATH" && \
 # shadow: the patched shadow (>= 4.20.5-r0, fixes CVE-2026-150246) is only in
 # alpine edge/community; 3.24 stable still ships 4.20.4-r0. shadow lives in
 # community, so it gets its own @edgecommunity tag, scoped to shadow alone; its
-# dependencies stay on stable. Same rule: drop it once backported.
-# Alpine had not yet built edge shadow 4.20.5-r0 for aarch64 (2026-12-19,
-# edge still 4.20.4-r1 there). So only on aarch64 a missing edge package
-# falls back to the 3.24 shadow with a warning; any other arch, or any other
-# error, still fails the build. The next rebuild after Alpine publishes the
-# aarch64 package picks it up. Drop the fallback then (#226).
+# dependencies stay on stable. Same rule: drop it once backported. (The
+# aarch64 fallback for a missing edge build is gone: edge has shadow
+# 4.20.5-r0 for aarch64 since #233.)
+# sqlite-libs: the patched sqlite (>= 3.55.0-r1, fixes CVE-2026-154739 and
+# CVE-2026-154740) is only in alpine edge; 3.24 stable still ships 3.54.1-r1.
+# Edge sqlite-libs needs only libc.musl and keeps the libsqlite3.so.0 soname,
+# so python3's _sqlite3 module still loads it; the python3 import check at the
+# end of this step fails the build if it does not. Same rule: drop it once
+# backported (#233).
 RUN echo "@edge https://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/repositories && \
   echo "@edgecommunity https://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories && \
   apk add --no-cache 'jq>=1.8.2-r0' 'curl@edge>=8.24.0-r0' 'libcurl@edge>=8.24.0-r0' 'rsync>=3.5.2-r0' 'zlib>=1.4-r0' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' \
@@ -243,11 +245,9 @@ RUN echo "@edge https://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/rep
     'openssh-keygen@edge>=10.6_p2-r0' 'openssh-server@edge>=10.6_p2-r0' 'openssh-server-common@edge>=10.6_p2-r0' \
     'openssh-server-common-openrc@edge>=10.6_p2-r0' 'openssh-sftp-server@edge>=10.6_p2-r0' \
     'git@edge>=2.56.1-r0' 'git-init-template@edge>=2.56.1-r0' 'git-perl@edge>=2.56.1-r0' 'perl-git@edge>=2.56.1-r0' \
-    'py3-pip@edge>=26.2.1-r1' 'python3~3.14' && \
-  { apk add --no-cache 'shadow@edgecommunity>=4.20.5-r0' || \
-    { [ "$(apk --print-arch)" = aarch64 ] && \
-      echo "WARNING: edge shadow>=4.20.5-r0 not built for aarch64 yet; keeping 3.24 shadow (CVE-2026-150246, #226)"; }; } && \
-  curl --version >/dev/null
+    'py3-pip>=26.1.2-r1' 'sqlite-libs@edge>=3.55.0-r1' 'shadow@edgecommunity>=4.20.5-r0' && \
+  curl --version >/dev/null && \
+  python3 -c 'import sqlite3; print("sqlite", sqlite3.sqlite_version)'
 
 # Docker CLI, built from source in the go-alpine-downloader stage above --
 # the published static tarball carries an unpatched Go stdlib (#115).
